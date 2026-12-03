@@ -371,6 +371,13 @@ function detail(ex){
       ${p.steps.length ? `<div class="prog" style="margin-top:6px">${progress(ex,p)}</div>${bar(d,p.steps.length)}` : ''}
       ${p.steps.length && p.evenings < 6 ? `<p class="small muted">Only ${p.evenings} evenings left before this exam, so the plan is shorter.</p>` : ''}
     </div></section>`;
+  // E7b: what is still open, always visible at the top
+  if(p.steps.length){
+    const openAll = p.steps.map((s,i)=>({s,i})).filter(o=>!stepDone(ex,o.s));
+    h += `<section class="card still-open"><div class="note lilac" style="margin:0">` + (openAll.length
+      ? `<b>Still open: ${openAll.length} of ${p.steps.length}</b><ul>${openAll.map(o=>`<li>Step ${o.i+1}, ${fmt(o.s.date)}: ${esc(title(o.s))}</li>`).join('')}</ul>`
+      : `<b>All steps done</b>`) + `</div></section>`;
+  }
   // 2. Tonight
   h += `<section class="card tonight">${MOON}<h2>Tonight</h2>`;
   if(!ex.topics.length) h += `<p class="big">Add topics first</p><p class="muted">Copy them from your syllabus and your plan appears here.</p><div class="row"><button class="soft" data-a="startadd" data-id="${ex.id}">＋ Add topics</button></div>`;

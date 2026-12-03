@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b7fb8">
+<title>Exam Season Survival</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b7fb8'/%3E%3Cpath d='M30 12a11 11 0 1 0 12 15 9 9 0 1 1-12-15z' fill='%23fbefc4'/%3E%3Cpath d='M10 40q11-5 22 2q11-7 22-2v12q-11-5-22 2q-11-7-22-2z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#23324a; --muted:#5e6b80; --line:#dbe3ee;
+  --page:#eef3f9; --card:#ffffff;
+  --dusk:#5b7fb8; --dusk-deep:#3f5f96;
+  --sage:#8cc7a8; --sage-deep:#3e7d62; --mint:#e1f2e8;
+  --butter:#fbefc4; --lilac:#e6def7; --lilac-deep:#7a68b3; --sky:#dbe9f8; --rose:#f7e3e8;
+  --amber:#b86a2a; --amber-soft:#fcecd9;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--font);background:var(--page);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:18px 16px 56px}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:1.15rem;font-weight:800}
+h3{font-size:1rem;font-weight:800}
+h4{font-size:.95rem;margin:10px 0 2px}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:20px}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+button,.btn{font:inherit;font-weight:700;font-size:.92rem;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .15s;box-shadow:0 2px 0 var(--ink)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+button.primary,.btn.primary{background:var(--dusk);border-color:var(--ink);color:#fff}
+button.soft{background:var(--butter)}
+button.link{background:#fff;color:var(--dusk-deep);border-color:var(--dusk-deep);box-shadow:0 2px 0 var(--dusk-deep)}
+button.back{font-size:1rem;padding:10px 18px;margin-bottom:14px;background:var(--sky)}
+:focus-visible{outline:3px solid var(--sage-deep);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+
+/* Background: floating books */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg svg{position:absolute;opacity:.55;animation:float 16s ease-in-out infinite}
+.bg .b1{top:8%;left:-14px;width:70px;animation-duration:17s}
+.bg .b2{top:34%;right:-10px;width:62px;animation-delay:-4s;animation-duration:19s}
+.bg .b3{top:66%;left:4%;width:54px;animation-delay:-8s}
+.bg .b4{top:86%;right:12%;width:66px;animation-delay:-2s;animation-duration:21s}
+.bg .b5{top:16%;right:18%;width:40px;animation-delay:-11s;animation-duration:14s}
+.bg .spark{width:16px;animation:twinkle 5s ease-in-out infinite}
+.bg .s1{top:24%;left:22%} .bg .s2{top:52%;right:26%;animation-delay:-2s} .bg .s3{top:78%;left:30%;animation-delay:-3.5s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(6deg)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:.8;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.bg svg{animation:none}.card{transition:none}}
+
+/* Header + logo */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 3px 0 rgba(35,50,74,.18))}
+.brand .name{font-weight:900;font-size:1.05rem;letter-spacing:-.01em;line-height:1.1}
+.brand .tag{font-size:.8rem;color:var(--muted)}
+.hello{font-size:1.9rem;font-weight:900;letter-spacing:-.02em;margin:18px 0 2px}
+.today{color:var(--muted);margin:0 0 18px}
+.group{font-weight:800;font-size:1rem;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+.group .count{font-size:.8rem;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:999px;padding:0 8px;color:var(--muted)}
+
+/* Cards (grow on hover / tap) */
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r-lg);padding:16px;margin:0 0 14px;transition:transform .2s ease,box-shadow .2s ease;box-shadow:0 4px 0 rgba(35,50,74,.07)}
+.card:hover,.card.pressed{transform:scale(1.025);box-shadow:0 10px 22px rgba(63,95,150,.14)}
+.card:active{transform:scale(1.035)}
+
+/* Exam tiles */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+.tile{display:flex;flex-direction:column;padding:0;overflow:hidden;cursor:pointer;margin:0;text-align:left;font:inherit;color:inherit;width:100%}
+.tile .art{width:100%;height:104px;display:grid;place-items:center;border-bottom:2px solid var(--line)}
+.tile .art svg{width:76px;height:76px}
+.tile .body{width:100%;padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.tile h3{font-size:.98rem}
+.when{font-size:.84rem;color:var(--muted);font-weight:600}
+.empty-chip{font-size:.8rem;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:2px 8px;align-self:flex-start}
+.past{display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.past .mini{width:50px;height:50px;border-radius:var(--r-md);display:grid;place-items:center;flex:none}
+.past .mini svg{width:38px;height:38px}
+
+/* Progress */
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:999px;transition:width .35s ease}
+.prog{font-size:.84rem;font-weight:700}
+
+/* Exam banner */
+.banner{border-radius:var(--r-lg);padding:18px;display:flex;gap:16px;align-items:center;border:2px solid var(--line);margin-bottom:14px}
+.banner svg{width:84px;height:84px;flex:none;background:rgba(255,255,255,.65);border-radius:20px;padding:6px}
+.banner h2{font-size:1.4rem;font-weight:900;letter-spacing:-.01em}
+.banner .meta{flex:1;min-width:0}
+
+/* Tonight */
+.tonight{background:linear-gradient(160deg,#4f6fa8,#7c8fc9);color:#fff;border-color:#4f6fa8;position:relative;overflow:hidden}
+.tonight .moon{position:absolute;right:14px;top:12px;width:46px;opacity:.95}
+.tonight h2{color:#fff}
+.tonight .muted{color:#e3e9f7}
+.tonight .guide{color:var(--ink)}
+.tonight .big{font-size:1.25rem;font-weight:900;margin:8px 60px 2px 0}
+.pill{display:inline-block;font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;background:rgba(255,255,255,.22);color:#fff}
+
+/* Steps path */
+.path{list-style:none;margin:0;padding:0}
+.step{position:relative;padding:4px 0 16px 50px}
+.step::before{content:"";position:absolute;left:17px;top:38px;bottom:0;width:3px;background:var(--line);border-radius:3px}
+.step:last-child::before{display:none}
+.num{position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;border:2px solid var(--ink);background:#fff}
+.step.done .num{background:var(--sage);color:#fff;border-color:var(--sage-deep)}
+.step.tonight-s .num{background:var(--butter)}
+.step.missed .num{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.step-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.step-title{font-weight:800;display:flex;gap:6px;align-items:center}
+.step-title svg{width:20px;height:20px;flex:none}
+.badge{font-size:.74rem;font-weight:800;border-radius:999px;padding:2px 9px;border:2px solid var(--line);background:#fff;white-space:nowrap}
+.b-done{background:var(--mint);border-color:var(--sage);color:var(--sage-deep)}
+.b-missed{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.b-tonight{background:var(--butter);border-color:#e1c56a;color:#7a5d0b}
+.guide{background:#fbfcfe;border:2px dashed var(--line);border-radius:var(--r-md);padding:12px;margin-top:10px}
+.note{background:var(--sky);border-radius:var(--r-md);padding:12px;margin:8px 0}
+.note.lilac{background:var(--lilac)}
+.warn{background:var(--amber-soft);border-radius:var(--r-md);padding:12px;margin:10px 0}
+
+/* Topics */
+.topic{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-top:2px dotted var(--line)}
+.topic:first-of-type{border-top:none}
+.tag{font-size:.74rem;font-weight:800;color:var(--lilac-deep);background:var(--lilac);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+button.star{box-shadow:none;border-width:2px;padding:4px 10px;font-size:.82rem}
+button.star[aria-pressed=true]{background:var(--butter);border-color:#e1c56a}
+input[type=text]{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:var(--r-sm);margin:4px 0;background:#fff}
+input[type=text]:focus{border-color:var(--dusk);outline:none}
+
+/* Check-in */
+.checkin{background:linear-gradient(180deg,#fff, #f6f2fd)}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.mood{position:relative;border:2px solid var(--line);border-radius:var(--r-md);padding:12px 6px 10px;text-align:center;cursor:pointer;background:#fff;transition:transform .15s,border-color .15s,background .15s}
+.mood:hover{transform:translateY(-3px)}
+.mood input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.mood .emo{font-size:2.2rem;display:block;line-height:1.1;transition:transform .2s}
+.mood .lbl{font-weight:800;font-size:.9rem}
+.mood.m-good:has(input:checked){background:var(--mint);border-color:var(--sage)}
+.mood.m-okay:has(input:checked){background:var(--sky);border-color:var(--dusk)}
+.mood.m-overwhelmed:has(input:checked){background:var(--lilac);border-color:var(--lilac-deep)}
+.mood:has(input:checked) .emo{transform:scale(1.18)}
+.mood:has(input:focus-visible){outline:3px solid var(--sage-deep);outline-offset:2px}
+.saved{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--sage-deep);background:var(--mint);border-radius:999px;padding:4px 12px;margin-top:10px;animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.week{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.week span{font-size:.78rem;background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+
+.celebrate{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.celebrate .burst{font-size:5rem;animation:burst 1s ease-out forwards;text-align:center}
+.celebrate .burst small{display:block;font-size:1rem;font-weight:800;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;margin-top:6px}
+.celebrate .bit{position:absolute;left:50%;top:55%;width:10px;height:14px;border-radius:3px;animation:confetti 1s ease-out forwards}
+@keyframes burst{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.05) translateY(-10px);opacity:0}}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.celebrate .bit{display:none}.celebrate .burst{animation-duration:1s;animation-name:fade}}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+footer{margin-top:28px;font-size:.78rem;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <svg class="b1" viewBox="0 0 64 48"><path d="M4 8q14-6 28 2v34q-14-8-28-2z" fill="#dbe9f8" stroke="#5b7fb8" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 8q-14-6-28 2v34q14-8 28-2z" fill="#fff" stroke="#5b7fb8" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 18q8-3 16 0M38 25q8-3 16 0" stroke="#8cc7a8" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+  <svg class="b2" viewBox="0 0 48 60"><rect x="6" y="4" width="34" height="50" rx="5" fill="#e6def7" stroke="#7a68b3" stroke-width="2.5"/><rect x="6" y="4" width="8" height="50" rx="3" fill="#cfc3ef" stroke="#7a68b3" stroke-width="2.5"/><path d="M20 16h14M20 23h10" stroke="#7a68b3" stroke-width="2.5" stroke-linecap="round"/></svg>
+  <svg class="b3" viewBox="0 0 48 60"><rect x="6" y="4" width="34" height="50" rx="5" fill="#fbefc4" stroke="#b89a3a" stroke-width="2.5"/><rect x="6" y="4" width="8" height="50" rx="3" fill="#f3dd8e" stroke="#b89a3a" stroke-width="2.5"/><circle cx="27" cy="22" r="6" fill="none" stroke="#b89a3a" stroke-width="2.5"/></svg>
+  <svg class="b4" viewBox="0 0 64 48"><path d="M4 8q14-6 28 2v34q-14-8-28-2z" fill="#e1f2e8" stroke="#3e7d62" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 8q-14-6-28 2v34q14-8 28-2z" fill="#fff" stroke="#3e7d62" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 18q8-3 16 0M10 25q8-3 16 0" stroke="#8cc7a8" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+  <svg class="b5" viewBox="0 0 48 60"><rect x="6" y="4" width="34" height="50" rx="5" fill="#dbe9f8" stroke="#5b7fb8" stroke-width="2.5"/><rect x="6" y="4" width="8" height="50" rx="3" fill="#bcd3ef" stroke="#5b7fb8" stroke-width="2.5"/></svg>
+  <svg class="spark s1" viewBox="0 0 20 20"><path d="M10 0l2.5 7.5L20 10l-7.5 2.5L10 20l-2.5-7.5L0 10l7.5-2.5z" fill="#e1c56a"/></svg>
+  <svg class="spark s2" viewBox="0 0 20 20"><path d="M10 0l2.5 7.5L20 10l-7.5 2.5L10 20l-2.5-7.5L0 10l7.5-2.5z" fill="#b8a9e3"/></svg>
+  <svg class="spark s3" viewBox="0 0 20 20"><path d="M10 0l2.5 7.5L20 10l-7.5 2.5L10 20l-2.5-7.5L0 10l7.5-2.5z" fill="#8cc7a8"/></svg>
+</div>
+<main id="app"></main>
+<script>
+// ---------- Sample data (brief, section 5) ----------
+const CSV = `exam_id,course,exam_date,exam_time,topic_order,topic,topic_source,guide_text,step_done
+EX1,Mass Communication Theory,2026-12-14,09:00,1,Agenda setting,professor,Define agenda setting; review the 1968 Chapel Hill study; write one news example.,yes
+EX1,Mass Communication Theory,2026-12-14,09:00,2,Framing,professor,Define framing; compare two headlines about the same event.,yes
+EX1,Mass Communication Theory,2026-12-14,09:00,3,Uses and gratifications,professor,List four needs media can meet; match each to an app you use.,no
+EX1,Mass Communication Theory,2026-12-14,09:00,4,Cultivation theory,professor,Explain heavy vs light viewers; note one criticism of the theory.,no
+EX1,Mass Communication Theory,2026-12-14,09:00,5,Two-step flow,professor,Explain opinion leaders; give one social media example.,no
+EX1,Mass Communication Theory,2026-12-14,09:00,6,Spiral of silence,professor,,no
+EX2,Statistics,2026-12-10,14:00,1,Probability,professor,Review the addition and multiplication rules; do three practice problems.,no
+EX2,Statistics,2026-12-10,14:00,2,Hypothesis testing,professor,Write the five steps of a hypothesis test from memory.,no
+EX3,Media History,2026-12-10,09:00,,,,,
+EX4,Research Methods,2026-12-15,10:00,1,Surveys,professor,List three question types and one mistake to avoid for each.,no
+EX4,Research Methods,2026-12-15,10:00,2,Interviews,professor,Compare structured and semi-structured interviews.,no
+EX4,Research Methods,2026-12-15,10:00,3,Sampling,professor,Define random and convenience sampling; give one example of each.,no
+EX4,Research Methods,2026-12-15,10:00,4,Research ethics,professor,List the parts of informed consent.,no
+EX5,Intro to Journalism,2026-12-04,09:00,1,News values,professor,Name five news values.,yes
+EX5,Intro to Journalism,2026-12-04,09:00,2,Inverted pyramid,professor,Rewrite one short news story as an inverted pyramid.,no`;
+
+// ---------- Fixed prototype settings ----------
+const TODAY = '2026-12-07';          // fake "today" (brief, section 5)
+const NOW = TODAY + ' 12:00';
+const STUDY_TIME = '22:30';          // ASSUMED: Mia studies ~30 min after café shifts end
+const WEEK_START = '2026-12-07';     // exam week starts Mon 7 Dec
+const TOPIC_MIN = 30, REVIEW_MIN = 15;
+// ASSUMED: no real counseling link was given. Put your university's counseling page here.
+const COUNSELING_URL = '';
+const STRESS_TIP = 'Take 5 minutes away from your notes: breathe slowly and drink some water. One step is enough for tonight.';
+const COUNSELING_NOTE = 'Your university offers free, confidential counseling for students. If you would like to talk to someone, you can open the counseling page yourself. Nothing has been shared or booked.';
+
+// ---------- Parse data ----------
+function parseCSV(text){
+  const rows = text.trim().split('\n').map(line=>{
+    const f=[]; let cur='', q=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(q){ if(c==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+      else if(c==='"') q=true;
+      else if(c===','){ f.push(cur); cur=''; }
+      else cur+=c;
+    }
+    f.push(cur); return f;
+  });
+  const head = rows.shift();
+  return rows.map(r=>Object.fromEntries(head.map((k,i)=>[k,(r[i]||'').trim()])));
+}
+const exams=[], byId={};
+parseCSV(CSV).forEach(r=>{
+  let ex = byId[r.exam_id];
+  if(!ex){ ex = byId[r.exam_id] = {id:r.exam_id, course:r.course, date:r.exam_date, time:r.exam_time, topics:[]}; exams.push(ex); }
+  if(r.topic) ex.topics.push({name:r.topic, order:+r.topic_order, source:r.topic_source, guide:r.guide_text, done:r.step_done==='yes', important:false});
+});
+exams.forEach(e=>e.topics.sort((a,b)=>a.order-b.order));
+
+// ---------- Dates ----------
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function toDate(s){const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d));}
+function addDays(s,n){const t=toDate(s); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10);}
+function fmt(s){const t=toDate(s); return DOW[t.getUTCDay()]+' '+t.getUTCDate()+' '+MON[t.getUTCMonth()];}
+function isPast(ex){return ex.date+' '+ex.time < NOW;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// ---------- Plan ----------
+// Evenings from tonight up to the evening before the exam day.
+function evenings(ex){const out=[]; for(let d=TODAY; d<ex.date; d=addDays(d,1)) out.push(d); return out;}
+
+function makePlan(ex){
+  const topics = ex.topics, n = topics.length;
+  const E = evenings(ex);
+  if(!n) return {steps:[], overflow:[], evenings:E.length, noTopics:true};
+  if(!E.length) return {steps:[], overflow:[], evenings:0};
+  // Six evenings normally; more topics start earlier (never before tonight).
+  const L = Math.min(E.length, Math.max(6, n));
+  const days = E.slice(E.length - L);
+  // Not enough room even with 60-min evenings: keep important topics in the plan first.
+  let scheduled = topics, overflow = [];
+  if(n > 2*L){
+    const pick = new Set([...topics.filter(t=>t.important), ...topics.filter(t=>!t.important)].slice(0, 2*L));
+    scheduled = topics.filter(t=>pick.has(t));
+    overflow = topics.filter(t=>!pick.has(t));
+  }
+  const m = scheduled.length;
+  const doubles = Math.max(0, m - L);          // evenings that need 60 min (two topics)
+  const steps = []; let i = 0;
+  days.forEach((d,k)=>{
+    if(i < m){
+      const ts = scheduled.slice(i, i + (k < doubles ? 2 : 1)); i += ts.length;
+      steps.push({date:d, kind:'topic', topics:ts, mins:ts.length*TOPIC_MIN});
+    } else {
+      steps.push({date:d, kind:'review', mins:REVIEW_MIN, key:'r'+k});
+    }
+  });
+  // Extra evenings repeat important topics; with none marked, they review all topics.
+  const imp = scheduled.filter(t=>t.important); let r = 0;
+  steps.forEach(s=>{ if(s.kind==='review' && imp.length) s.repeat = imp[r++ % imp.length]; });
+  return {steps, overflow, evenings:E.length};
+}
+const reviewDone = {};   // {examId: {key: true}}
+function stepDone(ex,s){ return s.kind==='topic' ? s.topics.every(t=>t.done) : !!(reviewDone[ex.id]||{})[s.key]; }
+function setDone(ex,s,v){
+  if(s.kind==='topic') s.topics.forEach(t=>t.done=v);
+  else { reviewDone[ex.id] = reviewDone[ex.id]||{}; reviewDone[ex.id][s.key]=v; }
+}
+function title(s){ return s.kind==='topic' ? s.topics.map(t=>t.name).join(' + ') : (s.repeat ? 'Review: '+s.repeat.name : 'Review all topics'); }
+function status(ex,s){ if(stepDone(ex,s)) return 'done'; if(s.date<TODAY) return 'missed'; if(s.date===TODAY) return 'tonight'; return 'upcoming'; }
+function progress(ex,p){ return p.steps.filter(s=>stepDone(ex,s)).length+' of '+p.steps.length+' steps done'; }
+
+// ---------- UI state (nothing is saved; reload resets) ----------
+const ui = {view:'home', guide:null, overview:false, adding:false, addVals:['','',''], addMsg:'', mood:'', checkMsg:null};
+const checkins = {};     // {date: mood}
+
+// ---------- Look: logo, course icons, colors ----------
+const S = 'stroke="#23324a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const LOGO = `<svg viewBox="0 0 64 64" role="img" aria-label="Exam Season Survival logo">
+  <rect width="64" height="64" rx="18" fill="#5b7fb8"/>
+  <circle cx="50" cy="14" r="2" fill="#fff" opacity=".8"/><circle cx="13" cy="20" r="1.5" fill="#fff" opacity=".7"/>
+  <path d="M33 9a12 12 0 1 0 13 16 9.5 9.5 0 1 1-13-16z" fill="#fbefc4"/>
+  <path d="M45 30l1.4 3.6 3.6 1.4-3.6 1.4L45 40l-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#fbefc4"/>
+  <path d="M8 41q12-6 24 2v12q-12-8-24-2z" fill="#fff"/><path d="M56 41q-12-6-24 2v12q12-8 24-2z" fill="#e1f2e8"/>
+  <path d="M32 43v12" stroke="#5b7fb8" stroke-width="2"/></svg>`;
+
+const ICONS = {
+  'Statistics': `<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="10" fill="#fff" ${S}/><rect x="16" y="34" width="7" height="14" rx="2" fill="#8cc7a8" ${S}/><rect x="28.5" y="26" width="7" height="22" rx="2" fill="#5b7fb8" ${S}/><rect x="41" y="18" width="7" height="30" rx="2" fill="#b8a9e3" ${S}/><path d="M15 26l12-8 9 5 13-9" fill="none" ${S}/></svg>`,
+  'Media History': `<svg viewBox="0 0 64 64"><path d="M22 18l20-9" ${S}/><circle cx="42" cy="9" r="2.5" fill="#23324a"/><rect x="8" y="18" width="48" height="34" rx="9" fill="#fbefc4" ${S}/><circle cx="24" cy="35" r="9" fill="#fff" ${S}/><circle cx="24" cy="35" r="3" fill="#23324a"/><path d="M38 28h11M38 34h11M38 40h7" ${S}/><path d="M14 52v5M50 52v5" ${S}/></svg>`,
+  'Mass Communication Theory': `<svg viewBox="0 0 64 64"><path d="M10 26v12h8l20 12V14L18 26z" fill="#e6def7" ${S}/><path d="M18 38l3 13h6l-2-11" fill="#fff" ${S}/><path d="M46 24q5 8 0 16M51 18q10 14 0 28" fill="none" ${S}/></svg>`,
+  'Research Methods': `<svg viewBox="0 0 64 64"><rect x="10" y="10" width="34" height="44" rx="6" fill="#fff" ${S}/><rect x="19" y="6" width="16" height="8" rx="3" fill="#8cc7a8" ${S}/><path d="M17 24h18M17 31h12M17 38h8" ${S}/><circle cx="40" cy="40" r="10" fill="#e1f2e8" ${S}/><path d="M47 47l9 9" ${S} stroke-width="4"/></svg>`,
+  'Intro to Journalism': `<svg viewBox="0 0 64 64"><path d="M14 12h40v38a6 6 0 0 1-6 6H14z" fill="#fff" ${S}/><path d="M14 22H8v28a6 6 0 0 0 6 6" fill="#f7e3e8" ${S}/><rect x="20" y="19" width="14" height="12" rx="2" fill="#f7e3e8" ${S}/><path d="M39 20h9M39 27h9M20 38h28M20 45h20" ${S}/></svg>`
+};
+const BOOK_ICON = `<svg viewBox="0 0 64 64"><path d="M8 16q12-6 24 2v34q-12-8-24-2z" fill="#dbe9f8" ${S}/><path d="M56 16q-12-6-24 2v34q12-8 24-2z" fill="#fff" ${S}/></svg>`;
+const TINT = {'Statistics':'#dbe9f8','Media History':'#fbefc4','Mass Communication Theory':'#e6def7','Research Methods':'#e1f2e8','Intro to Journalism':'#f7e3e8'};
+const icon = c => ICONS[c] || BOOK_ICON;
+const tint = c => TINT[c] || '#dbe9f8';
+const STEP_BOOK = `<svg viewBox="0 0 24 24"><path d="M3 6q4-2 9 1v12q-5-3-9-1zM21 6q-4-2-9 1v12q5-3 9-1z" fill="#dbe9f8" stroke="#23324a" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const STEP_REVIEW = `<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4" fill="none" stroke="#3e7d62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const MOON = `<svg class="moon" viewBox="0 0 48 48" aria-hidden="true"><path d="M26 4a18 18 0 1 0 18 24 14 14 0 1 1-18-24z" fill="#fbefc4"/><circle cx="8" cy="10" r="1.6" fill="#fff"/><circle cx="40" cy="6" r="1.2" fill="#fff"/></svg>`;
+const MOODS = [['good','😊'],['okay','😐'],['overwhelmed','😣']];
+function bar(done,total){ return `<div class="bar" aria-hidden="true"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>`; }
+function doneCount(ex,p){ return p.steps.filter(s=>stepDone(ex,s)).length; }
+
+// ---------- Views ----------
+function home(){
+  const up = exams.filter(e=>!isPast(e)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const past = exams.filter(isPast).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  let h = `<header class="brand">${LOGO}<div><div class="name">Exam Season Survival</div><div class="tag">One evening step at a time</div></div></header>
+    <p class="hello">Hi, Mia!</p><p class="today">It's ${fmt(TODAY)}. Here's your exam week.</p>`;
+  h += `<div class="group">Upcoming exams <span class="count">${up.length}</span></div><div class="grid">`;
+  up.forEach(ex=>{
+    const p = makePlan(ex), d = doneCount(ex,p);
+    h += `<div><button class="card tile" data-a="open" data-id="${ex.id}">
+      <span class="art" style="background:${tint(ex.course)}">${icon(ex.course)}</span>
+      <span class="body"><h3>${esc(ex.course)}</h3><span class="when">${fmt(ex.date)}, ${ex.time}</span>
+      ${ex.topics.length ? `<span class="prog">${progress(ex,p)}</span>${bar(d,p.steps.length)}` : `<span class="empty-chip">No topics yet</span>`}</span>
+    </button>
+    ${!ex.topics.length ? `<div class="row" style="margin-top:8px"><button class="primary" data-a="startadd" data-id="${ex.id}">＋ Add topics</button></div>` : ''}</div>`;
+  });
+  h += `</div><div class="group">Past exams</div>`;
+  past.forEach(ex=>{
+    h += `<button class="card past" data-a="open" data-id="${ex.id}"><span class="mini" style="background:${tint(ex.course)}">${icon(ex.course)}</span>
+      <span><h3>${esc(ex.course)}</h3><span class="when">${fmt(ex.date)}, ${ex.time}</span></span></button>`;
+  });
+  return h + checkinCard();
+}
+
+function guideText(t){ return t.guide ? `<p>${esc(t.guide)}</p>` : `<p class="muted">Guide not ready yet</p>`; }
+
+function guidePanel(ex,p,k){
+  const s = p.steps[k]; let h = '<div class="guide">';
+  if(k === p.steps.length-1){
+    const open = p.steps.slice(0,-1).map((x,i)=>({x,i})).filter(o=>!stepDone(ex,o.x));
+    h += `<div class="note lilac"><b>Last step before the exam</b><br>` +
+      (open.length ? `Still open:<ul>${open.map(o=>`<li>Step ${o.i+1}: ${esc(title(o.x))}</li>`).join('')}</ul>` : 'All other steps done') + `</div>`;
+  }
+  if(s.kind==='topic') s.topics.forEach(t=>{ h += (s.topics.length>1 ? `<h4>${esc(t.name)}</h4>` : '') + guideText(t); });
+  else if(s.repeat) h += `<p class="small muted">Repeat of a topic you marked important.</p>` + guideText(s.repeat);
+  else {
+    const earlier = p.steps.slice(0,k).filter(x=>x.kind==='topic').flatMap(x=>x.topics);
+    h += `<p>Go back over the earlier topics:</p><ul>${earlier.map(t=>`<li>${esc(t.name)}</li>`).join('')}</ul>`;
+  }
+  return h + '</div>';
+}
+
+function stepActions(ex,s,k,where){
+  const open = ui.guide && ui.guide.k===k && ui.guide.where===where;
+  return `<div class="row">
+    <button class="soft" data-a="guide" data-k="${k}" data-where="${where}" aria-expanded="${open}">${open?'Hide guide':'Open guide'}</button>
+    ${stepDone(ex,s) ? `<button data-a="undo" data-k="${k}">Undo</button>` : `<button class="primary" data-a="done" data-k="${k}">✓ Mark done</button>`}
+  </div>${open ? guidePanel(ex, makePlan(ex), k) : ''}`;
+}
+
+function detail(ex){
+  if(isPast(ex)) return pastView(ex);
+  const p = makePlan(ex), d = doneCount(ex,p);
+  let h = `<button class="link back" data-a="back">← All exams</button>`;
+  // 1. Header
+  h += `<section class="banner" style="background:${tint(ex.course)}">${icon(ex.course)}<div class="meta">
+      <h2>${esc(ex.course)}</h2><div class="when">${fmt(ex.date)}, ${ex.time}</div>
+      ${p.steps.length ? `<div class="prog" style="margin-top:6px">${progress(ex,p)}</div>${bar(d,p.steps.length)}` : ''}
+      ${p.steps.length && p.evenings < 6 ? `<p class="small muted">Only ${p.evenings} evenings left before this exam, so the plan is shorter.</p>` : ''}
+    </div></section>`;
+  // 2. Tonight
+  h += `<section class="card tonight">${MOON}<h2>Tonight</h2>`;
+  if(!ex.topics.length) h += `<p class="big">Add topics first</p><p class="muted">Copy them from your syllabus and your plan appears here.</p><div class="row"><button class="soft" data-a="startadd" data-id="${ex.id}">＋ Add topics</button></div>`;
+  else {
+    const k = p.steps.findIndex(s=>s.date===TODAY);
+    if(k >= 0){
+      const s = p.steps[k];
+      h += `<p class="big">${esc(title(s))}</p><span class="pill">${s.mins} min</span> ${stepDone(ex,s)?'<span class="pill">✓ done</span>':''}` + stepActions(ex,s,k,'tonight');
+    } else {
+      const next = p.steps.map((s,i)=>({s,i})).find(o=>!stepDone(ex,o.s) && o.s.date>TODAY);
+      h += `<p class="big">You can relax tonight.</p>`;
+      if(next) h += `<p class="muted small">Next step: ${fmt(next.s.date)}, ${esc(title(next.s))}</p>`;
+      h += `<div class="row"><button class="soft" data-a="overview" aria-expanded="${ui.overview}">${ui.overview?'Hide overview':'Optional: look over all topics'}</button></div>`;
+      if(ui.overview) h += `<div class="guide"><p class="small muted">A quick look at everything this exam covers. Not a step, nothing to mark.</p><ul>${ex.topics.map(t=>`<li>${esc(t.name)}</li>`).join('')}</ul></div>`;
+    }
+  }
+  h += `</section>`;
+  // 3 + 4. Plan
+  if(p.steps.length){
+    h += `<section class="card"><h2 style="margin-bottom:14px">Your evenings</h2><ol class="path">`;
+    p.steps.forEach((s,k)=>{
+      const st = status(ex,s);
+      h += `<li class="step ${st==='done'?'done':st==='missed'?'missed':st==='tonight'?'tonight-s':''}">
+        <span class="num">${st==='done'?'✓':k+1}</span>
+        <div class="step-head"><span class="small muted">Step ${k+1}, ${fmt(s.date)}</span>
+          <span class="badge ${st==='done'?'b-done':st==='missed'?'b-missed':st==='tonight'?'b-tonight':''}">${st}</span></div>
+        <div class="step-title">${s.kind==='topic'?STEP_BOOK:STEP_REVIEW}<span>${esc(title(s))}</span><span class="muted small" style="font-weight:600">${s.mins} min</span></div>
+        ${stepActions(ex,s,k,'plan')}</li>`;
+    });
+    h += `</ol>`;
+    if(p.overflow.length) h += `<div class="warn"><b>If you still have time:</b> these topics did not fit before the exam.<ul>${p.overflow.map(t=>`<li>${esc(t.name)}</li>`).join('')}</ul></div>`;
+    h += `</section>`;
+  }
+  // Topics
+  h += `<section class="card"><h2>Topics</h2>`;
+  if(!ex.topics.length) h += `<p class="muted">No topics yet</p>`;
+  else h += `<p class="small muted">Mark topics as important: they stay in the plan first and come back on review evenings.</p>` +
+    ex.topics.map((t,i)=>`<div class="topic"><span>${esc(t.name)}${t.source==='student'?'<span class="tag">added by student</span>':''}</span>
+      <button class="star" data-a="imp" data-i="${i}" aria-pressed="${t.important}">${t.important?'★ Important':'☆ Mark important'}</button></div>`).join('');
+  const locked = ex.topics.some(t=>t.source==='professor');
+  if(!locked && !ui.adding && ex.topics.length) h += `<div class="row"><button data-a="startadd" data-id="${ex.id}">＋ Add more topics</button></div>`;
+  if(ui.adding) h += addForm();
+  h += `</section>`;
+  return h + checkinCard();
+}
+
+function addForm(){
+  return `<div class="guide"><b>Add topics from your syllabus</b>
+    ${ui.addVals.map((v,i)=>`<input type="text" data-add="${i}" value="${esc(v)}" placeholder="Topic ${i+1}" aria-label="Topic ${i+1}">`).join('')}
+    <div class="row"><button data-a="addrow">＋ Another topic</button><button class="primary" data-a="addsave">Save</button><button class="link" data-a="addcancel">Cancel</button></div>
+    ${ui.addMsg ? `<p class="small">${esc(ui.addMsg)}</p>` : ''}</div>`;
+}
+
+function pastView(ex){
+  const done = ex.topics.filter(t=>t.done).length;
+  let h = `<button class="link back" data-a="back">← All exams</button>`;
+  h += `<section class="banner" style="background:${tint(ex.course)}">${icon(ex.course)}<div class="meta"><h2>${esc(ex.course)}</h2><div class="when">${fmt(ex.date)}, ${ex.time}. Past exam</div>
+    ${ex.topics.length ? `<div class="prog" style="margin-top:6px">${done} of ${ex.topics.length} topics done</div>${bar(done,ex.topics.length)}` : ''}</div></section>`;
+  h += `<section class="card"><h2>Topics</h2>`;
+  if(!ex.topics.length) h += `<p>No topics</p>`;
+  else h += ex.topics.map(t=>`<div class="topic"><span>${esc(t.name)}</span><span class="badge ${t.done?'b-done':''}">${t.done?'✓ done':'not done'}</span></div>`).join('');
+  return h + `</section>`;
+}
+
+function checkinCard(){
+  let h = `<section class="card checkin"><h2>How are you feeling today?</h2><p class="small muted">Only you see this.</p>
+    <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([m,e])=>`<label class="mood m-${m}"><input type="radio" name="mood" value="${m}" data-a="mood" ${ui.mood===m?'checked':''}><span class="emo" aria-hidden="true">${e}</span><span class="lbl">${m}</span></label>`).join('')}</div>
+    <div class="row"><button class="primary" data-a="savecheck">Save</button></div>`;
+  if(ui.checkMsg) h += `<div class="saved">✓ Saved</div>`;
+  if(ui.checkMsg==='support') h += `<div class="note"><b>🌿 A tip for right now</b><p>${esc(STRESS_TIP)}</p></div>
+    <div class="note lilac"><b>💜 Free counseling</b><p>${esc(COUNSELING_NOTE)}</p>
+    ${COUNSELING_URL ? `<a class="btn" href="${esc(COUNSELING_URL)}" target="_blank" rel="noopener">Open university counseling page</a>`
+      : `<button data-a="nolink">Open university counseling page</button>${ui.noLink?'<p class="small muted">Counseling link not added yet.</p>':''}`}</div>`;
+  const days = []; for(let d=WEEK_START; d<=TODAY; d=addDays(d,1)) days.push(d);
+  const emo = Object.fromEntries(MOODS);
+  h += `<div class="week">${days.map(d=>`<span>${fmt(d)}: ${checkins[d] ? emo[checkins[d]]+' '+checkins[d] : 'No check-in'}</span>`).join('')}</div>`;
+  return h + `</section>`;
+}
+
+// Short (about 1 second) animation after saving a check-in.
+function celebrate(mood){
+  document.querySelectorAll('.celebrate').forEach(n=>n.remove());
+  const box = document.createElement('div'); box.className='celebrate'; box.setAttribute('aria-hidden','true');
+  if(mood==='good'){
+    const colors=['#8cc7a8','#5b7fb8','#fbe08a','#b8a9e3','#f4b6c2','#9fd3f0'];
+    for(let i=0;i<36;i++){
+      const b=document.createElement('i'); b.className='bit';
+      const a=Math.random()*Math.PI*2, d=120+Math.random()*180;
+      b.style.background=colors[i%colors.length];
+      b.style.setProperty('--x',Math.cos(a)*d+'px'); b.style.setProperty('--y',(Math.sin(a)*d+60)+'px');
+      b.style.setProperty('--r',(Math.random()*720-360)+'deg');
+      box.appendChild(b);
+    }
+    box.insertAdjacentHTML('beforeend','<div class="burst">🎉</div>');
+  } else if(mood==='okay'){
+    box.innerHTML='<div class="burst">🙂<small>Steady is good</small></div>';
+  } else {
+    box.innerHTML='<div class="burst">🌷<small>One small step is enough</small></div>';
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 1100);
+}
+
+// Phones: make a card grow slightly while it is being tapped.
+document.addEventListener('touchstart', e=>{ const c=e.target.closest('.card'); if(c) c.classList.add('pressed'); }, {passive:true});
+['touchend','touchcancel'].forEach(t=>document.addEventListener(t, ()=>document.querySelectorAll('.card.pressed').forEach(c=>c.classList.remove('pressed')), {passive:true}));
+
+// Prototype check: the bar in section 3 (0 steps on or after an exam's start).
+function barCheck(){
+  let bad = 0;
+  exams.filter(e=>!isPast(e)).forEach(ex=>makePlan(ex).steps.forEach(s=>{ if(s.date+' '+STUDY_TIME >= ex.date+' '+ex.time) bad++; }));
+  return bad;
+}
+
+// ---------- Render + events ----------
+const app = document.getElementById('app');
+function render(){
+  const ex = byId[ui.view];
+  app.innerHTML = (ex ? detail(ex) : home()) +
+    `<footer>Prototype check (for testing): ${barCheck()} steps scheduled on or after an exam's start. Today is fixed at ${fmt(TODAY)} 2026. Nothing is saved; reloading resets the page.</footer>`;
+}
+function readAddInputs(){ app.querySelectorAll('[data-add]').forEach(el=>{ ui.addVals[+el.dataset.add] = el.value; }); }
+
+app.addEventListener('click', e=>{
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a, ex = byId[ui.view];
+  if(a==='mood'){ ui.mood = b.value; return; }
+  if(a==='open'){ ui.view=b.dataset.id; ui.guide=null; ui.overview=false; ui.adding=false; ui.checkMsg=null; window.scrollTo(0,0); }
+  else if(a==='back'){ ui.view='home'; ui.guide=null; ui.adding=false; ui.checkMsg=null; }
+  else if(a==='guide'){ const k=+b.dataset.k, w=b.dataset.where; ui.guide = (ui.guide && ui.guide.k===k && ui.guide.where===w) ? null : {k, where:w}; }
+  else if(a==='done' || a==='undo'){ const p=makePlan(ex); setDone(ex, p.steps[+b.dataset.k], a==='done'); }
+  else if(a==='overview'){ ui.overview=!ui.overview; }
+  else if(a==='imp'){ const t=ex.topics[+b.dataset.i]; t.important=!t.important; ui.guide=null; }
+  else if(a==='startadd'){ ui.view=b.dataset.id; ui.adding=true; ui.addVals=['','','']; ui.addMsg=''; ui.checkMsg=null; }
+  else if(a==='addrow'){ readAddInputs(); ui.addVals.push(''); }
+  else if(a==='addcancel'){ ui.adding=false; ui.addMsg=''; }
+  else if(a==='addsave'){
+    readAddInputs();
+    if(ex.topics.some(t=>t.source==='professor')){ ui.adding=false; render(); return; }   // professor lists stay locked
+    const seen = new Set(ex.topics.map(t=>t.name.toLowerCase()));
+    const fresh = [];
+    ui.addVals.map(v=>v.trim().replace(/\s+/g,' ')).forEach(v=>{ if(v && !seen.has(v.toLowerCase())){ seen.add(v.toLowerCase()); fresh.push(v); } });
+    if(!fresh.length){ ui.addMsg = 'Nothing added: the topic fields were empty or already listed.'; }
+    else {
+      let o = ex.topics.length;
+      fresh.forEach(v=>ex.topics.push({name:v, order:++o, source:'student', guide:'', done:false, important:false}));
+      ui.adding=false; ui.addMsg=''; ui.guide=null;
+    }
+  }
+  else if(a==='savecheck'){
+    if(!ui.mood) return;
+    checkins[TODAY] = ui.mood;            // a second check-in replaces the first
+    ui.checkMsg = ui.mood==='overwhelmed' ? 'support' : 'saved'; ui.noLink=false;
+    render(); celebrate(ui.mood); return;
+  }
+  else if(a==='nolink'){ ui.noLink=true; }
+  render();
+});
+render();
+</script>
+</body>
+</html>

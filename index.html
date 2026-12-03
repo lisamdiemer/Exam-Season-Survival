@@ -281,7 +281,10 @@ function progress(ex,p){ return p.steps.filter(s=>stepDone(ex,s)).length+' of '+
 
 // ---------- UI state (nothing is saved; reload resets) ----------
 const ui = {view:'home', guide:null, overview:false, adding:false, addVals:['','',''], addMsg:'', mood:'', checkMsg:null};
-const checkins = {};     // {date: mood}
+const checkins = {        // {date: mood}. Tue 1 to Sun 6 Dec are made-up sample check-ins (E11).
+  '2026-12-01':'overwhelmed', '2026-12-02':'overwhelmed', '2026-12-03':'okay',
+  '2026-12-05':'good'
+};
 
 // ---------- Look: logo, course icons, colors ----------
 const S = 'stroke="#23324a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
@@ -439,7 +442,16 @@ function pastView(ex){
   h += `<section class="card"><h2>Topics</h2>`;
   if(!ex.topics.length) h += `<p>No topics</p>`;
   else h += ex.topics.map(t=>`<div class="topic"><span>${esc(t.name)}</span><span class="badge ${t.done?'b-done':''}">${t.done?'✓ done':'not done'}</span></div>`).join('');
-  return h + `</section>`;
+  h += `</section>`;
+  // E11: check-ins before and after this exam (no scores, no averages)
+  const emo = Object.fromEntries(MOODS);
+  const line = d => `<li>${fmt(d)}: ${checkins[d] ? emo[checkins[d]]+' '+checkins[d] : 'No check-in'}</li>`;
+  const before = [3,2,1].map(n=>addDays(ex.date,-n));
+  const after = []; for(let d=addDays(ex.date,1); d<=TODAY; d=addDays(d,1)) after.push(d);
+  h += `<section class="card compare"><h2>Check-ins before and after</h2><p class="small muted">Only you see this.</p>
+    <div class="note"><b>Before</b><ul>${before.map(line).join('')}</ul></div>
+    <div class="note lilac"><b>After</b><ul>${after.length ? after.map(line).join('') : '<li>No days yet</li>'}</ul></div></section>`;
+  return h;
 }
 
 function checkinCard(){

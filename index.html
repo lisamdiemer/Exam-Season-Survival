@@ -34,6 +34,16 @@ button:active,.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
 button.primary,.btn.primary{background:var(--dusk);border-color:var(--ink);color:#fff}
 button.soft{background:var(--butter)}
 button.link{background:#fff;color:var(--dusk-deep);border-color:var(--dusk-deep);box-shadow:0 2px 0 var(--dusk-deep)}
+.topnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.topnav a{font-weight:700;text-decoration:none;color:var(--dusk-deep);background:#fff;border:2px solid var(--dusk-deep);border-radius:999px;padding:7px 14px;box-shadow:0 2px 0 var(--dusk-deep)}
+.topnav a[aria-current="page"]{background:var(--dusk-deep);color:#fff}
+a.tlink{color:var(--dusk-deep);font-weight:700}
+.crumbs{font-size:.9rem;margin:0 0 10px}.crumbs a{color:var(--dusk-deep)}
+.filters{display:grid;gap:10px}
+.filters label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+.filters input,.filters select{font:inherit;padding:10px 12px;border:2px solid var(--dusk-deep);border-radius:12px;background:#fff}
+.result{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dotted #ccd}
+.result .meta{font-size:.85rem;color:#556}
 button.back{font-size:1rem;padding:10px 18px;margin-bottom:14px;background:var(--sky)}
 :focus-visible{outline:3px solid var(--sage-deep);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -280,7 +290,7 @@ function status(ex,s){ if(stepDone(ex,s)) return 'done'; if(s.date<TODAY) return
 function progress(ex,p){ return p.steps.filter(s=>stepDone(ex,s)).length+' of '+p.steps.length+' steps done'; }
 
 // ---------- UI state (nothing is saved; reload resets) ----------
-const ui = {view:'home', guide:null, overview:false, adding:false, addVals:['','',''], addMsg:'', mood:'', checkMsg:null};
+const ui = {page:'home', ti:0, q:'', fCourse:'all', fStatus:'all', fSource:'all', keepAdd:false, view:'home', guide:null, overview:false, adding:false, addVals:['','',''], addMsg:'', mood:'', checkMsg:null};
 const checkins = {        // {date: mood}. Tue 1 to Sun 6 Dec are made-up sample check-ins (E11).
   '2026-12-01':'overwhelmed', '2026-12-02':'overwhelmed', '2026-12-03':'okay',
   '2026-12-05':'good'
@@ -418,7 +428,7 @@ function detail(ex){
   h += `<section class="card"><h2>Topics</h2>`;
   if(!ex.topics.length) h += `<p class="muted">No topics yet</p>`;
   else h += `<p class="small muted">Mark topics as important: they stay in the plan first and come back on review evenings.</p>` +
-    ex.topics.map((t,i)=>`<div class="topic"><span>${esc(t.name)}${t.source==='student'?'<span class="tag">added by student</span>':''}</span>
+    ex.topics.map((t,i)=>`<div class="topic"><span><a class="tlink" href="#/topic/${ex.id}/${i}">${esc(t.name)}</a>${t.source==='student'?'<span class="tag">added by student</span>':''}</span>
       <button class="star" data-a="imp" data-i="${i}" aria-pressed="${t.important}">${t.important?'★ Important':'☆ Mark important'}</button></div>`).join('');
   const locked = ex.topics.some(t=>t.source==='professor');
   if(!locked && !ui.adding && ex.topics.length) h += `<div class="row"><button data-a="startadd" data-id="${ex.id}">＋ Add more topics</button></div>`;
@@ -441,7 +451,7 @@ function pastView(ex){
     ${ex.topics.length ? `<div class="prog" style="margin-top:6px">${done} of ${ex.topics.length} topics done</div>${bar(done,ex.topics.length)}` : ''}</div></section>`;
   h += `<section class="card"><h2>Topics</h2>`;
   if(!ex.topics.length) h += `<p>No topics</p>`;
-  else h += ex.topics.map(t=>`<div class="topic"><span>${esc(t.name)}</span><span class="badge ${t.done?'b-done':''}">${t.done?'✓ done':'not done'}</span></div>`).join('');
+  else h += ex.topics.map((t,i)=>`<div class="topic"><span><a class="tlink" href="#/topic/${ex.id}/${i}">${esc(t.name)}</a></span><span class="badge ${t.done?'b-done':''}">${t.done?'✓ done':'not done'}</span></div>`).join('');
   h += `</section>`;
   // E11: check-ins before and after this exam (no scores, no averages)
   const emo = Object.fromEntries(MOODS);
@@ -504,11 +514,90 @@ function barCheck(){
   return bad;
 }
 
+// ---------- Navigation (four linked page types) ----------
+// Home = #/ · Section page (one exam) = #/exam/EX1 · Content page (one topic) = #/topic/EX1/0 · Filter page = #/search
+function nav(){
+  const cur = ui.page;
+  return `<nav class="topnav" aria-label="Main"><a href="#/" ${cur==='home'?'aria-current="page"':''}>Home</a><a href="#/search" ${cur==='search'?'aria-current="page"':''}>Find topics</a></nav>`;
+}
+function topicStatus(ex,t){
+  if(isPast(ex)) return t.done ? 'done' : 'not done';
+  return t.done ? 'done' : 'open';
+}
+function topicPage(ex,i){
+  const t = ex.topics[i], past = isPast(ex);
+  let h = `<p class="crumbs"><a href="#/">Home</a> › <a href="#/exam/${ex.id}">${esc(ex.course)}</a> › ${esc(t.name)}</p>`;
+  h += `<section class="banner" style="background:${tint(ex.course)}">${icon(ex.course)}<div class="meta"><h2>${esc(t.name)}</h2>
+    <div class="when">${esc(ex.course)} · exam ${fmt(ex.date)}, ${ex.time}${past?'. Past exam':''}</div>
+    <div class="prog" style="margin-top:6px">${topicStatus(ex,t)==='done'?'✓ Done':(past?'Not done':'Still open')}${t.source==='student'?' · added by student':''}${t.important?' · ★ important':''}</div></div></section>`;
+  if(!past){
+    const p = makePlan(ex);
+    const k = p.steps.findIndex(s=>s.kind==='topic' && s.topics.includes(t));
+    h += `<section class="card"><h2>When to study it</h2>`;
+    if(k>=0){
+      const s = p.steps[k];
+      h += `<p><b>Step ${k+1}, ${fmt(s.date)}</b>, ${s.mins} min${s.topics.length>1?` (together with ${esc(s.topics.filter(x=>x!==t).map(x=>x.name).join(', '))})`:''}.</p>
+        <div class="row">${stepDone(ex,s) ? `<button data-a="tundo" data-k="${k}">Undo</button>` : `<button class="primary" data-a="tdone" data-k="${k}">✓ Mark done</button>`}</div>`;
+    } else if(p.overflow.includes(t)) h += `<p>This topic did not fit before the exam. It is on the "If you still have time" list.</p>`;
+    else h += `<p class="muted">Not planned yet.</p>`;
+    h += `</section>`;
+  }
+  h += `<section class="card"><h2>Study guide</h2>${guideText(t)}</section>`;
+  const others = ex.topics.map((x,j)=>({x,j})).filter(o=>o.j!==i);
+  if(others.length) h += `<section class="card"><h2>Other topics in ${esc(ex.course)}</h2><ul>${others.map(o=>`<li><a class="tlink" href="#/topic/${ex.id}/${o.j}">${esc(o.x.name)}</a></li>`).join('')}</ul>
+    <p><a class="tlink" href="#/exam/${ex.id}">Open the whole ${esc(ex.course)} plan →</a></p></section>`;
+  return h;
+}
+function allTopics(){
+  const out = [];
+  exams.forEach(ex=>ex.topics.forEach((t,i)=>out.push({ex,t,i})));
+  return out;
+}
+function filtered(){
+  const q = (ui.q||'').trim().toLowerCase();
+  return allTopics().filter(({ex,t})=>
+    (!q || t.name.toLowerCase().includes(q) || ex.course.toLowerCase().includes(q)) &&
+    (ui.fCourse==='all' || ex.id===ui.fCourse) &&
+    (ui.fStatus==='all' || (ui.fStatus==='done' ? t.done : !t.done)) &&
+    (ui.fSource==='all' || t.source===ui.fSource));
+}
+function resultsHTML(){
+  const r = filtered();
+  if(!r.length) return `<p><b>0 topics</b></p><p class="muted">No topics match. Try another word or clear the filters.</p><div class="row"><button data-a="fclear">Clear filters</button></div>`;
+  return `<p><b>${r.length} topic${r.length>1?'s':''}</b></p>` + r.map(({ex,t,i})=>`<div class="result"><span><a class="tlink" href="#/topic/${ex.id}/${i}">${esc(t.name)}</a><br>
+    <span class="meta"><a href="#/exam/${ex.id}">${esc(ex.course)}</a> · ${fmt(ex.date)}${isPast(ex)?' (past)':''}${t.source==='student'?' · added by student':''}</span></span>
+    <span class="badge ${t.done?'b-done':''}">${t.done?'✓ done':(isPast(ex)?'not done':'open')}</span></div>`).join('');
+}
+function searchPage(){
+  const opt = (v,l,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${esc(l)}</option>`;
+  let h = `<section class="card"><h2>Find topics</h2><p class="small muted">Search all your exam topics, or filter by course, status and who added them.</p>
+    <div class="filters">
+      <label>Search<input id="q" type="search" placeholder="e.g. framing or Statistics" value="${esc(ui.q||'')}" autocomplete="off"></label>
+      <label>Course<select data-f="fCourse">${opt('all','All courses',ui.fCourse)}${exams.map(e=>opt(e.id,e.course,ui.fCourse)).join('')}</select></label>
+      <label>Status<select data-f="fStatus">${opt('all','All',ui.fStatus)}${opt('open','Still open',ui.fStatus)}${opt('done','Done',ui.fStatus)}</select></label>
+      <label>Added by<select data-f="fSource">${opt('all','Anyone',ui.fSource)}${opt('professor','Professor',ui.fSource)}${opt('student','Student',ui.fSource)}</select></label>
+    </div></section>`;
+  return h + `<section class="card" id="results" aria-live="polite">${resultsHTML()}</section>`;
+}
+function route(){
+  const parts = location.hash.replace(/^#\/?/,'').split('/');
+  if(parts[0]==='exam' && byId[parts[1]]){ ui.page='exam'; ui.view=parts[1]; }
+  else if(parts[0]==='topic' && byId[parts[1]] && byId[parts[1]].topics[+parts[2]]){ ui.page='topic'; ui.view=parts[1]; ui.ti=+parts[2]; }
+  else if(parts[0]==='search'){ ui.page='search'; ui.view='search'; }
+  else { ui.page='home'; ui.view='home'; }
+  ui.guide=null; ui.overview=false; ui.checkMsg=null;
+  if(!ui.keepAdd){ ui.adding=false; } ui.keepAdd=false;
+  render(); window.scrollTo(0,0);
+}
+function go(hash){ if(location.hash===hash) route(); else location.hash = hash; }
+
 // ---------- Render + events ----------
 const app = document.getElementById('app');
 function render(){
   const ex = byId[ui.view];
-  app.innerHTML = (ex ? detail(ex) : home()) +
+  const body = ui.page==='search' ? searchPage() : ui.page==='topic' ? topicPage(ex, ui.ti) : ui.page==='exam' ? detail(ex) : home();
+  document.title = (ui.page==='search' ? 'Find topics' : ui.page==='topic' ? ex.topics[ui.ti].name : ui.page==='exam' ? ex.course : 'Home') + ' · Exam Season Survival';
+  app.innerHTML = nav() + body +
     `<footer>Prototype check (for testing): ${barCheck()} steps scheduled on or after an exam's start. Today is fixed at ${fmt(TODAY)} 2026. Nothing is saved; reloading resets the page.</footer>`;
 }
 function readAddInputs(){ app.querySelectorAll('[data-add]').forEach(el=>{ ui.addVals[+el.dataset.add] = el.value; }); }
@@ -517,13 +606,15 @@ app.addEventListener('click', e=>{
   const b = e.target.closest('[data-a]'); if(!b) return;
   const a = b.dataset.a, ex = byId[ui.view];
   if(a==='mood'){ ui.mood = b.value; return; }
-  if(a==='open'){ ui.view=b.dataset.id; ui.guide=null; ui.overview=false; ui.adding=false; ui.checkMsg=null; window.scrollTo(0,0); }
-  else if(a==='back'){ ui.view='home'; ui.guide=null; ui.adding=false; ui.checkMsg=null; }
+  if(a==='open'){ go('#/exam/'+b.dataset.id); return; }
+  else if(a==='back'){ go('#/'); return; }
+  else if(a==='tdone' || a==='tundo'){ const p=makePlan(ex); setDone(ex, p.steps[+b.dataset.k], a==='tdone'); }
+  else if(a==='fclear'){ ui.q=''; ui.fCourse=ui.fStatus=ui.fSource='all'; }
   else if(a==='guide'){ const k=+b.dataset.k, w=b.dataset.where; ui.guide = (ui.guide && ui.guide.k===k && ui.guide.where===w) ? null : {k, where:w}; }
   else if(a==='done' || a==='undo'){ const p=makePlan(ex); setDone(ex, p.steps[+b.dataset.k], a==='done'); }
   else if(a==='overview'){ ui.overview=!ui.overview; }
   else if(a==='imp'){ const t=ex.topics[+b.dataset.i]; t.important=!t.important; ui.guide=null; }
-  else if(a==='startadd'){ ui.view=b.dataset.id; ui.adding=true; ui.addVals=['','','']; ui.addMsg=''; ui.checkMsg=null; }
+  else if(a==='startadd'){ ui.adding=true; ui.addVals=['','','']; ui.addMsg=''; ui.checkMsg=null; ui.keepAdd=true; go('#/exam/'+b.dataset.id); return; }
   else if(a==='addrow'){ readAddInputs(); ui.addVals.push(''); }
   else if(a==='addcancel'){ ui.adding=false; ui.addMsg=''; }
   else if(a==='addsave'){
@@ -548,7 +639,15 @@ app.addEventListener('click', e=>{
   else if(a==='nolink'){ ui.noLink=true; }
   render();
 });
-render();
+app.addEventListener('input', e=>{
+  if(e.target.id==='q'){ ui.q = e.target.value; document.getElementById('results').innerHTML = resultsHTML(); }
+});
+app.addEventListener('change', e=>{
+  const f = e.target.dataset && e.target.dataset.f;
+  if(f){ ui[f] = e.target.value; document.getElementById('results').innerHTML = resultsHTML(); }
+});
+window.addEventListener('hashchange', route);
+route();
 </script>
 </body>
 </html>
